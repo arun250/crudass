@@ -1,6 +1,7 @@
 import React from 'react'
-import { useState, useEffect} from "react"
+import { useState} from "react"
 import { useNavigate, Link } from "react-router-dom"
+import bcrypt from "bcryptjs";
 import "./index.css"
 function LoginForm() {
   const [email, setEmail] = useState("")
@@ -11,25 +12,7 @@ function LoginForm() {
   const [sucMessage, setSucMessage] = useState("")
   const [showErrMsg, setShowErrMsg] = useState(false);
   const navigate = useNavigate();
-
-
-  useEffect(() => {
-    fetch("https://conassserver.onrender.com/api/check-auth", {
-      method:"GET",
-      credentials: "include"
-    })
-      .then(res => res.json())
-     
-      .then(data => {
-        if (data.user) {
-          console.log("User is logged in:", data.loggedIn);
-          navigate("/user-details")
-        } else {
-          console.log("Not logged in");
-        }
-      });
-  }, [navigate]);
-  
+  const token = "4A5N2Tj0a4y5a2sChOrVeEeN0s1p2u3n"
 
 
 
@@ -58,28 +41,42 @@ function LoginForm() {
   const handleLogin = async(event) => {
     event.preventDefault()
     if (validate()) {
-      const response = await fetch("https://conassserver.onrender.com/api/login",
+      const response = await fetch("/api/api/CRUD_WebAPIs/GetAllUsers",
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      credentials:"include"
+      method: "GET",
+      headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",},
+         
     })
-    const data = await response.json()
-      if (response.ok === true) {
-        setSucMessage("login successful")
-        navigate("/user-details")
-      setToast(true);
-                setTimeout(() => {
-                    setToast(false);
-                }, 3000);
+      const data = await response.json()
       
-      setEmail("")
-      setPassword("")
+      const matchedUser = data.users.find((user) => {
+        return (
+          user.Email === email &&
+          bcrypt.compareSync(password, user.PasswordHash)
+        );
+      });
+
+      
+      if (matchedUser) {
+        console.log(data)
+       
+          setSucMessage("login successful")
+          navigate("/user-details")
+          setToast(true);
+          setTimeout(() => {
+            setToast(false);
+          }, 3000);
+          
+          setEmail("")              
+          setPassword("")
+        
     }
     else {
-      
-        setSucMessage(data.error)
+      const errorMessage = "Login failed. Please try again.";
+      console.error("Login failed:", errorMessage);
+      setSucMessage(errorMessage);
         setShowErrMsg(true)
         setTimeout(() => {
           setShowErrMsg(false)

@@ -10,36 +10,26 @@ function UserDetailsCard() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showFailure, setShowFailure] = useState(false);
   const navigate = useNavigate();
+  const token = "4A5N2Tj0a4y5a2sChOrVeEeN0s1p2u3n"
 
-  useEffect(() => {
-    fetch("https://conassserver.onrender.com/api/check-auth", {
-      method:"GET",
-      credentials: "include"
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.user) {
-          console.log("User is logged in:", data.user.Email);
-          navigate("/login")
-        } else {
-          console.log("Not logged in");
-        }
-      });
-  }, [navigate]);
-
-
-
-  // get allUsersData
+ // get allUsersData
     useEffect(() => {
       dataFromApi();
-      
     }, [users]);
   
     const dataFromApi = async() => {
-      const apiUrl = "https://conassserver.onrender.com/api"
-      const response = await fetch(apiUrl)
+      const apiUrl = "/api/api/CRUD_WebAPIs/GetAllUsers"
+      const options = {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      }
+      const response = await fetch(apiUrl, options)
       if (response.ok === true) {
         const fetchedData = await response.json()
+        console.log(fetchedData)
         const updatedData = fetchedData.users.map((eachUser) => ({
           FirstName: eachUser.FirstName,
           LastName: eachUser.LastName, 
@@ -68,9 +58,10 @@ function UserDetailsCard() {
   }
   
   const handleUpdate = async () => {
-    const response = await fetch("https://conassserver.onrender.com/api/register/edit", {
+    const response = await fetch("/api/api/CRUD_WebAPIs/SaveUser", {
         method:"POST",
-        headers: {
+      headers: {
+        "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"},
           body: JSON.stringify(formData)
       })
@@ -95,9 +86,10 @@ function UserDetailsCard() {
 
   const handleDelete = async(email) => {
     
-        const response = await fetch("https://conassserver.onrender.com/api/register/delete", {
+        const response = await fetch("/api/api/CRUD_WebAPIs/DeleteUserByEmail", {
         method:"POST",
-        headers: {
+          headers: {
+            "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"},
           body: JSON.stringify({Email:email})
         })

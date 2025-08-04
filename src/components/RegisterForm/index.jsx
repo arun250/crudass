@@ -1,6 +1,7 @@
-import { useState,useEffect } from "react"
+import { useState} from "react"
 import { useNavigate, Link } from "react-router-dom"
 import "./index.css"
+import bcrypt from "bcryptjs";
 
 const RegisterForm = () => {
     const [form, setForm] = useState({FirstName: "",LastName : "", Email:"", PasswordHash:"", PhoneNumber: "", DateOfBirth:"", Gender:""})
@@ -9,25 +10,7 @@ const RegisterForm = () => {
     const [showedFailure, setShowFailure] = useState(false);
     const [errors, setErrors] = useState("")
     const navigate = useNavigate();
-    
-    useEffect(() => {
-        fetch("https://conassserver.onrender.com/api/check-auth", {
-          method:"GET",
-          credentials: "include"
-        })
-          .then(res => res.json())
-          .then(data => {
-            if (data.user) {
-              console.log("User is logged in:", data.user.Email);
-              navigate("/user-details")
-            } else {
-              console.log("Not logged in");
-            }
-          });
-      }, [navigate]);
-
-
-
+    const token = "4A5N2Tj0a4y5a2sChOrVeEeN0s1p2u3n"
     
     const handleChange = (e) => {
         setForm({...form, [e.target.name]:e.target.value})
@@ -104,16 +87,18 @@ const RegisterForm = () => {
     const onClickSubmit = async(event) => {
         event.preventDefault()
         if (validate()) {
+            const hashedPassword = await bcrypt.hash(form.PasswordHash, 10)
             const formattedDOB = new Date(form.DateOfBirth).toISOString().split("T")[0];
             const payload = {
-              ...form,
+                ...form,
+                PasswordHash: hashedPassword,
               DateOfBirth: formattedDOB,
             }
             console.log("payload", payload)
-            const apiUrl = "https://conassserver.onrender.com/api/register"
+            const apiUrl = "/api/api/CRUD_WebAPIs/SaveUser"
             const options = {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json","Authorization": `Bearer ${token}`, },
                 body: JSON.stringify(payload)
             }
             const response = await fetch(apiUrl, options)

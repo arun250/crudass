@@ -5,22 +5,9 @@ import "./index.css"
 function Header() {
   const navigate = useNavigate();
   const handleLogout = async () => {
-   
-    try {
-      const res = await fetch("https://conassserver.onrender.com/api/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-      const data = await res.json();
-      if (data.message === "Logout successful") {
-        
-        console.log("Logged out");
-      navigate("/login")
-      }
-    } catch (err) {
-      console.error("Logout error:", err);
-    }
-  };
+   navigate("/login")
+    
+  }
   
 
   return (
